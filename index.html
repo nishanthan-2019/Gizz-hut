@@ -1,0 +1,698 @@
+<!doctype html>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Gizz Hut</title>
+<meta name="claude:search" content="Gizz Hut restaurant ordering page in Kotagala. Pick fresh raw chicken, fried chicken, burgers, fries and drinks with photos, fill in your details, and send the order to WhatsApp. Rice, noodles and pasta coming soon.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: hero with photo, order builder (photos, quantities, customer details, live total),
+   coming soon, visit. Palette: charcoal ground, brand red and amber, warm cream text. */
+:root {
+  --bg: #0d0b0a;
+  --panel: #171311;
+  --fg: #f6ecdc;
+  --muted: #b9ab98;
+  --red: #e11d1d;
+  --amber: #ffb400;
+  --line: #2e2623;
+  --display: "Anton", "Impact", "Arial Narrow", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: 0;
+  padding-bottom: 0;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--amber); }
+a:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; }
+section { padding-block: 56px; }
+
+/* Hero */
+.hero {
+  position: relative;
+  padding-block: 72px 64px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(13,11,10,.96) 0%, rgba(13,11,10,.82) 45%, rgba(13,11,10,.45) 100%),
+    url("img/hero.jpg") center / cover no-repeat;
+  z-index: -1;
+}
+.brand {
+  font-family: var(--display);
+  font-size: clamp(64px, 16vw, 124px);
+  line-height: .95;
+  letter-spacing: .01em;
+  margin: 0;
+  text-wrap: balance;
+}
+.brand .hut { color: var(--amber); }
+.tagline { margin: 14px 0 0; font-size: clamp(18px, 4vw, 24px); font-weight: 600; }
+.tagline .dot { color: var(--red); padding: 0 .4em; }
+.lede { max-width: 56ch; color: var(--fg); opacity: .85; margin: 18px 0 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn {
+  display: inline-block;
+  padding: 14px 22px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  font-size: 14px;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--body);
+  text-align: center;
+}
+.btn-primary { background: var(--red); color: #fff; }
+.btn-ghost { border: 1px solid var(--amber); color: var(--amber); background: transparent; }
+.btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+
+/* Headings */
+h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(36px, 7vw, 56px);
+  line-height: 1;
+  margin: 0 0 8px;
+  letter-spacing: .01em;
+}
+h3.group {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.1;
+  margin: 36px 0 14px;
+  color: var(--amber);
+  letter-spacing: .01em;
+}
+.kicker { margin: 0 0 12px; color: var(--muted); }
+.note-small { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+
+/* Steps */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.steps li {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  color: var(--fg);
+  min-width: 0;
+}
+.steps li b { color: var(--amber); display: block; }
+
+/* Order builder */
+.order-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (min-width: 880px) {
+  .order-grid { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
+}
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.item {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.item .pic {
+  aspect-ratio: 4 / 3;
+  background: #1e1915;
+  overflow: hidden;
+}
+.item .pic img { width: 100%; height: 100%; object-fit: cover; }
+.item .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.item .name { font-weight: 600; overflow-wrap: anywhere; }
+.item .price { color: var(--amber); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
+.item .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+.stepper { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.stepper button {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--amber);
+  background: transparent;
+  color: var(--amber);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  font-family: var(--body);
+}
+.stepper button:disabled { opacity: .35; cursor: default; }
+.stepper output {
+  min-width: 26px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cart & details */
+.cart {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 22px;
+  position: sticky;
+  top: 12px;
+  min-width: 0;
+}
+.cart h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 30px;
+  margin: 0 0 10px;
+  color: var(--amber);
+}
+.cart ul { list-style: none; margin: 0; padding: 0; }
+.cart li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+  min-width: 0;
+  font-size: 15px;
+}
+.cart li .l { overflow-wrap: anywhere; }
+.cart li .r { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cart .empty { color: var(--muted); margin: 0; }
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 12px;
+  font-weight: 700;
+}
+.total .amt { font-family: var(--display); font-size: 30px; color: var(--amber); font-weight: 400; font-variant-numeric: tabular-nums; }
+
+.details { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 18px; }
+.details h4 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--fg);
+}
+.field { margin-bottom: 12px; }
+.field label, .field .lbl { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+.field input[type="text"], .field input[type="tel"], .field textarea {
+  width: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font: inherit;
+}
+.field textarea { min-height: 64px; resize: vertical; }
+.radios { display: flex; flex-wrap: wrap; gap: 8px; }
+.radios label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: var(--fg);
+  margin: 0;
+  cursor: pointer;
+}
+.radios input { accent-color: var(--red); }
+.hint { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.hint.warn { color: var(--amber); }
+
+.cart .btn-primary { width: 100%; margin-top: 16px; }
+.cart .clear {
+  margin-top: 10px;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+/* Coming soon */
+.soon-band {
+  background: linear-gradient(90deg, rgba(225,29,29,.18), rgba(255,180,0,.10));
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 22px;
+  min-width: 0;
+}
+.card h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.1;
+  margin: 0 0 10px;
+  color: var(--red);
+  letter-spacing: .01em;
+}
+.card .note { color: var(--muted); font-size: 14px; margin: 0; }
+
+/* Visit */
+.visit {
+  background: var(--red);
+  color: #fff;
+  border-radius: 16px;
+  padding: 32px 26px;
+}
+.visit .label {
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-size: 13px;
+  font-weight: 700;
+  margin: 0;
+  opacity: .9;
+}
+.visit .address {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(30px, 6vw, 44px);
+  line-height: 1.1;
+  margin: 10px 0 22px;
+}
+.phones { display: flex; flex-wrap: wrap; gap: 12px; }
+.phone {
+  display: inline-flex;
+  flex-direction: column;
+  background: rgba(0,0,0,.22);
+  border-radius: 10px;
+  padding: 12px 16px;
+  text-decoration: none;
+  color: #fff;
+  min-width: 0;
+}
+.phone span.k { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; opacity: .85; }
+.phone span.v { font-size: 20px; font-weight: 700; color: var(--amber); }
+.visit .map { display: inline-block; margin-top: 20px; color: #fff; font-weight: 600; }
+
+footer {
+  border-top: 1px solid var(--line);
+  padding-block: 28px 40px;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+footer .brand-small {
+  font-family: var(--display);
+  color: var(--fg);
+  font-size: 22px;
+  letter-spacing: .02em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <h1 class="brand">GIZZ <span class="hut">HUT</span></h1>
+    <p class="tagline">Fresh Chicken<span class="dot">•</span>Hot &amp; Crispy</p>
+    <p class="lede">Fresh raw chicken, crispy fried chicken, burgers, fries and drinks. Pick your items, fill in your details, and send the order to us on WhatsApp.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="#order">Order now</a>
+      <a class="btn btn-ghost" href="#visit">Find us</a>
+    </div>
+  </div>
+</header>
+
+<section id="order">
+  <div class="wrap">
+    <h2>Order online</h2>
+    <p class="kicker">Tap + to add items. Check your order on the right, then send it on WhatsApp.</p>
+    <ol class="steps">
+      <li><b>1. Pick items</b>Tap + on each item you want.</li>
+      <li><b>2. Add your details</b>Name, phone and take away or delivery.</li>
+      <li><b>3. Send on WhatsApp</b>Press the button, then send the message there.</li>
+    </ol>
+
+    <div class="order-grid" style="margin-top:28px">
+      <div>
+        <h3 class="group">Fresh chicken (raw)</h3>
+        <p class="note-small">Priced per kg. For half kg, write it in the note.</p>
+        <div class="items" id="grp-raw"></div>
+
+        <h3 class="group">Ready food</h3>
+        <div class="items" id="grp-ready"></div>
+
+        <h3 class="group">Drinks</h3>
+        <div class="items" id="grp-drinks"></div>
+
+        <p class="note-small" style="margin-top:20px">Sample prices shown. Actual prices may differ.</p>
+      </div>
+
+      <aside class="cart" aria-live="polite">
+        <h3>Your order</h3>
+        <ul id="cart-list"></ul>
+        <p class="empty" id="cart-empty">No items yet.</p>
+        <div class="total"><span>Total</span><span class="amt" id="cart-total">Rs. 0</span></div>
+
+        <div class="details">
+          <h4>Your details</h4>
+
+          <div class="field">
+            <label for="cust-name">Name</label>
+            <input id="cust-name" type="text" autocomplete="name" placeholder="Your name">
+          </div>
+
+          <div class="field">
+            <label for="cust-phone">Phone number</label>
+            <input id="cust-phone" type="tel" autocomplete="tel" placeholder="07X XXX XXXX">
+          </div>
+
+          <div class="field">
+            <span class="lbl" id="type-lbl">Order type</span>
+            <div class="radios" role="radiogroup" aria-labelledby="type-lbl">
+              <label><input type="radio" name="otype" value="Take away" checked> Take away</label>
+              <label><input type="radio" name="otype" value="Delivery"> Delivery</label>
+              <label><input type="radio" name="otype" value="Dine in"> Dine in</label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cust-address">Delivery address</label>
+            <textarea id="cust-address" placeholder="House no, street, area"></textarea>
+            <p class="hint" id="addr-hint" hidden>For delivery, please add your address.</p>
+          </div>
+
+          <div class="field">
+            <label for="cust-note">Note (optional)</label>
+            <textarea id="cust-note" placeholder="Eg: half kg, less spicy, pick-up time"></textarea>
+          </div>
+        </div>
+
+        <a class="btn btn-primary" id="send-btn" href="https://wa.me/94767733206" target="_blank" rel="noopener" aria-disabled="true">Send order on WhatsApp</a>
+        <button class="clear" id="clear-btn" type="button">Clear order</button>
+        <p class="hint" id="send-hint">Add at least one item to send. The order opens in WhatsApp with your details filled in.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="soon-band">
+  <div class="wrap">
+    <h2>Coming soon</h2>
+    <p class="kicker">More food is on its way.</p>
+    <div class="grid">
+      <article class="card"><h3>Rice</h3><p class="note">Rice dishes, coming soon.</p></article>
+      <article class="card"><h3>Noodles</h3><p class="note">Noodles, coming soon.</p></article>
+      <article class="card"><h3>Pasta</h3><p class="note">Pasta, coming soon.</p></article>
+      <article class="card"><h3>Chinese &amp; Western</h3><p class="note">More Chinese and Western dishes, coming soon.</p></article>
+    </div>
+  </div>
+</section>
+
+<section id="visit">
+  <div class="wrap">
+    <div class="visit">
+      <p class="label">Visit us</p>
+      <p class="address">No. 335 Main Street, Kotagala</p>
+      <div class="phones">
+        <a class="phone" href="https://wa.me/94767733206" target="_blank" rel="noopener">
+          <span class="k">WhatsApp</span>
+          <span class="v">076 773 3206</span>
+        </a>
+        <div class="phone">
+          <span class="k">Call</span>
+          <span class="v">075 733 3328</span>
+        </div>
+      </div>
+      <a class="map" href="https://www.google.com/maps/search/?api=1&amp;query=No.+335+Main+Street+Kotagala" target="_blank" rel="noopener">Open in Google Maps &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="brand-small">GIZZ HUT</div>
+  <div>Fresh Chicken &middot; Hot &amp; Crispy &middot; Kotagala</div>
+</footer>
+
+<script>
+(function () {
+  var WA = "https://wa.me/94767733206";
+
+  // MENU. Edit prices here. Sample prices are in Rs.
+  // unit: "kg" for raw chicken, "each" for single items, "plate" for portions.
+  var MENU = {
+    raw: [
+      { id: "thigh",     name: "Chicken thigh",     price: 1200, unit: "kg",  img: "img/thigh.jpg" },
+      { id: "drumstick", name: "Chicken drumstick", price: 1100, unit: "kg",  img: "img/drumstick.jpg" },
+      { id: "wings",     name: "Chicken wings",     price: 1000, unit: "kg",  img: "img/wings.jpg" },
+      { id: "breast",    name: "Chicken breast",    price: 1300, unit: "kg",  img: "img/breast.jpg" },
+      { id: "whole",     name: "Whole chicken",     price: 1400, unit: "kg",  img: "img/whole.jpg" },
+      { id: "feet",      name: "Chicken feet",      price: 500,  unit: "kg",  img: "img/feet.jpg" },
+      { id: "gizzard",   name: "Chicken gizzard",   price: 800,  unit: "kg",  img: "img/gizzard.jpg" },
+      { id: "liver",     name: "Chicken liver",     price: 600,  unit: "kg",  img: "img/liver.jpg" },
+      { id: "neck",      name: "Chicken neck",      price: 450,  unit: "kg",  img: "img/neck.jpg" }
+    ],
+    ready: [
+      { id: "fried",     name: "Crispy fried chicken", price: 350, unit: "piece", img: "img/bucket.jpg" },
+      { id: "hotwings",  name: "Hot & spicy wings",    price: 450, unit: "plate", img: "img/hotwings.jpg" },
+      { id: "burger",    name: "Chicken burger",       price: 500, unit: "each",  img: "img/burger.jpg" },
+      { id: "cheese",    name: "Double cheese chicken burger", price: 750, unit: "each", img: "img/cheeseburger.jpg" },
+      { id: "combo",     name: "Chicken burger combo (with fries & drink)", price: 850, unit: "each", img: "img/combo.jpg" },
+      { id: "fries",     name: "Fries",                price: 250, unit: "plate", img: "img/combo.jpg" }
+    ],
+    drinks: [
+      { id: "soft",   name: "Soft drink", price: 150, unit: "each", img: "img/cola.jpg" },
+      { id: "water",  name: "Water",      price: 80,  unit: "each", img: "img/cola.jpg" },
+      { id: "coffee", name: "Coffee",     price: 200, unit: "each", img: "img/cola.jpg" },
+      { id: "tea",    name: "Tea",        price: 150, unit: "each", img: "img/cola.jpg" }
+    ]
+  };
+
+  var ALL = [].concat(MENU.raw, MENU.ready, MENU.drinks);
+  var qty = {};  // id -> count
+
+  function rs(n) { return "Rs. " + n.toLocaleString("en-US"); }
+
+  function makeItem(it) {
+    var card = document.createElement("div");
+    card.className = "item";
+
+    var pic = document.createElement("div");
+    pic.className = "pic";
+    var img = document.createElement("img");
+    img.src = it.img;
+    img.alt = it.name;
+    img.loading = "lazy";
+    pic.appendChild(img);
+
+    var body = document.createElement("div");
+    body.className = "body";
+    var nm = document.createElement("div");
+    nm.className = "name";
+    nm.textContent = it.name;
+    var pr = document.createElement("div");
+    pr.className = "price";
+    pr.textContent = rs(it.price) + " / " + it.unit;
+
+    var row = document.createElement("div");
+    row.className = "row";
+    var st = document.createElement("div");
+    st.className = "stepper";
+    var minus = document.createElement("button");
+    minus.type = "button";
+    minus.textContent = "−";
+    minus.setAttribute("aria-label", "Remove one " + it.name);
+    var out = document.createElement("output");
+    out.textContent = "0";
+    var plus = document.createElement("button");
+    plus.type = "button";
+    plus.textContent = "+";
+    plus.setAttribute("aria-label", "Add one " + it.name);
+    st.appendChild(minus);
+    st.appendChild(out);
+    st.appendChild(plus);
+    row.appendChild(st);
+
+    body.appendChild(nm);
+    body.appendChild(pr);
+    body.appendChild(row);
+    card.appendChild(pic);
+    card.appendChild(body);
+
+    minus.addEventListener("click", function () {
+      qty[it.id] = Math.max(0, (qty[it.id] || 0) - 1);
+      if (!qty[it.id]) delete qty[it.id];
+      refresh();
+    });
+    plus.addEventListener("click", function () {
+      qty[it.id] = (qty[it.id] || 0) + 1;
+      refresh();
+    });
+
+    it._out = out;
+    it._minus = minus;
+    return card;
+  }
+
+  function mount(id, items) {
+    var host = document.getElementById(id);
+    items.forEach(function (it) { host.appendChild(makeItem(it)); });
+  }
+  mount("grp-raw", MENU.raw);
+  mount("grp-ready", MENU.ready);
+  mount("grp-drinks", MENU.drinks);
+
+  var list = document.getElementById("cart-list");
+  var empty = document.getElementById("cart-empty");
+  var totalEl = document.getElementById("cart-total");
+  var sendBtn = document.getElementById("send-btn");
+  var sendHint = document.getElementById("send-hint");
+  var addrHint = document.getElementById("addr-hint");
+  var nameIn = document.getElementById("cust-name");
+  var phoneIn = document.getElementById("cust-phone");
+  var addrIn = document.getElementById("cust-address");
+  var noteIn = document.getElementById("cust-note");
+
+  function orderType() {
+    var r = document.querySelector('input[name="otype"]:checked');
+    return r ? r.value : "Take away";
+  }
+
+  function lines() {
+    return ALL.filter(function (it) { return qty[it.id] > 0; });
+  }
+
+  function total() {
+    return lines().reduce(function (s, it) { return s + it.price * qty[it.id]; }, 0);
+  }
+
+  function refresh() {
+    ALL.forEach(function (it) {
+      var q = qty[it.id] || 0;
+      it._out.textContent = String(q);
+      it._minus.disabled = q === 0;
+    });
+
+    list.innerHTML = "";
+    var ls = lines();
+    empty.hidden = ls.length > 0;
+    ls.forEach(function (it) {
+      var li = document.createElement("li");
+      var l = document.createElement("span");
+      l.className = "l";
+      l.textContent = it.name + " x " + qty[it.id];
+      var r = document.createElement("span");
+      r.className = "r";
+      r.textContent = rs(it.price * qty[it.id]);
+      li.appendChild(l);
+      li.appendChild(r);
+      list.appendChild(li);
+    });
+
+    totalEl.textContent = rs(total());
+
+    var needAddr = orderType() === "Delivery" && !addrIn.value.trim();
+    addrHint.hidden = !needAddr;
+    addrHint.classList.toggle("warn", needAddr);
+
+    var canSend = ls.length > 0 && !needAddr;
+    sendBtn.setAttribute("aria-disabled", canSend ? "false" : "true");
+    sendBtn.href = canSend ? buildLink() : WA;
+    sendHint.textContent = ls.length === 0
+      ? "Add at least one item to send. The order opens in WhatsApp with your details filled in."
+      : (needAddr
+          ? "Add your delivery address to send the order."
+          : "The order opens in WhatsApp with your details filled in. Press Send there.");
+  }
+
+  function buildLink() {
+    var out = ["Hi Gizz Hut, I'd like to order:"];
+    lines().forEach(function (it) {
+      out.push("- " + it.name + " x " + qty[it.id] + " = " + rs(it.price * qty[it.id]));
+    });
+    out.push("Total: " + rs(total()));
+    out.push("");
+    var name = nameIn.value.trim();
+    var phone = phoneIn.value.trim();
+    var addr = addrIn.value.trim();
+    var note = noteIn.value.trim();
+    if (name) out.push("Name: " + name);
+    if (phone) out.push("Phone: " + phone);
+    out.push("Order type: " + orderType());
+    if (addr) out.push("Address: " + addr);
+    if (note) out.push("Note: " + note);
+    try {
+      return WA + "?text=" + encodeURIComponent(out.join("\n"));
+    } catch (e) {
+      return WA;
+    }
+  }
+
+  [nameIn, phoneIn, addrIn, noteIn].forEach(function (el) {
+    el.addEventListener("input", refresh);
+  });
+  document.querySelectorAll('input[name="otype"]').forEach(function (el) {
+    el.addEventListener("change", refresh);
+  });
+
+  document.getElementById("clear-btn").addEventListener("click", function () {
+    qty = {};
+    nameIn.value = "";
+    phoneIn.value = "";
+    addrIn.value = "";
+    noteIn.value = "";
+    document.querySelector('input[name="otype"][value="Take away"]').checked = true;
+    refresh();
+  });
+
+  refresh();
+})();
+</script>
